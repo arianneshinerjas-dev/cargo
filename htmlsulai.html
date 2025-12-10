@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chowking — Modern One‑Page</title>
+  <meta name="description" content="Chowking — one-page demo with products, cart and contact forms." />
+  <style>
+    /* Brand colors */
+    :root{
+      --brand:rgb(179,7,32);     /* Chowking red (adjusted) */
+      --accent:#ffd200;         /* Chowking yellow */
+      --text:#232323;
+      --card-bg:#fff;
+      --shadow: rgba(0,0,0,0.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:Arial,Helvetica,sans-serif;
+      background: linear-gradient(135deg,var(--brand) 0%, #e71d36 60%, var(--brand) 100%);
+      color:var(--text);
+      scroll-behavior:smooth;
+      padding-top:84px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Wave top */
+    .wave-top{
+      width:100%;
+      height:120px;
+      position:absolute;
+      top:0;left:0;z-index:0;
+    }
+
+    a.skip-link{
+      position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;
+    }
+    a.skip-link:focus{position:static;width:auto;height:auto;padding:10px;background:#000;color:#fff;z-index:9999}
+
+    header{
+      position:fixed;inset:0 0 auto 0;height:84px;background:#fff;display:flex;align-items:center;justify-content:center;z-index:1001;
+      box-shadow:0 2px 8px var(--shadow);
+      padding:10px 18px;
+    }
+    .nav-left, .nav-center, .nav-right{display:flex;align-items:center}
+    .nav-left,.nav-right{min-width:140px;padding:0 12px}
+    .nav-center{flex:1;justify-content:center}
+    nav a{color:var(--brand);text-decoration:none;margin:0 12px;font-weight:700;font-size:16px;position:relative;padding:6px}
+    nav a:after{content:'';display:block;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--brand));border-radius:2px;transition:width .3s;position:absolute;left:0;bottom:-6px}
+    nav a:hover, nav a.active{color:var(--brand)}
+    nav a:hover:after, nav a.active:after{width:100%}
+
+    .cart-icon{position:relative;cursor:pointer;font-size:22px;color:var(--brand);user-select:none;display:inline-flex;align-items:center;gap:8px}
+    .cart-count{position:absolute;top:-8px;right:-12px;background:var(--accent);color:var(--brand);border-radius:999px;font-size:13px;font-weight:800;padding:4px 7px;box-shadow:0 2px 4px rgba(179,7,32,0.25)}
+
+    .auth-btn{background:var(--accent);color:var(--brand);border:0;border-radius:6px;padding:8px 14px;font-weight:800;cursor:default;margin-left:10px}
+
+    /* HERO: now uses a Chowking background image with overlay */
+    .hero{
+      min-height:70vh;
+      background-image: url('https://chowkingmenuph.com/wp-content/uploads/2024/03/Chowking-Baclaran-Location--1024x502.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding-top:110px;
+      position:relative;
+      z-index:0;
+      color: #fff;
+    }
+    /* overlay so text remains legible on bright photos */
+    .hero::before{
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(0,0,0,0.36), rgba(0,0,0,0.36));
+      z-index: 0;
+    }
+    .hero > * { position: relative; z-index: 1; }
+
+    /* Heading and description styled for photo background */
+    .hero h1{
+      background: transparent;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size:42px;
+      color:#fff;
+      font-weight:900;
+      text-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      display:inline-block;
+    }
+    .hero-desc{
+      background: rgba(255,255,255,0.06);
+      padding:10px 14px;
+      border-radius:10px;
+      margin-top:12px;
+      color: #fff;
+      font-weight:600;
+      max-width:92vw;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+
+    section{padding:72px 20px 40px 20px;max-width:1100px;margin:18px auto;background:linear-gradient(120deg,#fff 98%, #fff3 100%);border-radius:12px;box-shadow:0 1px 12px rgba(0,0,0,0.06)}
+    h2{text-align:center;color:var(--brand);font-size:32px;margin-bottom:16px;font-weight:900}
+
+    .about img{width:310px;border-radius:14px;display:block;margin:12px auto;box-shadow:0 3px 22px rgba(0,0,0,.08)}
+    .about p{font-size:16px;line-height:1.55;text-align:center;color:#333}
+
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .card{background:linear-gradient(140deg,#fff 88%, #fff7 100%);padding:12px;border-radius:12px;text-align:center;border:1px solid rgba(255,210,200,.6);box-shadow:0 6px 22px rgba(0,0,0,.06)}
+    .card img{width:96%;border-radius:10px;margin:0 auto 8px;object-fit:cover}
+    .card h3{color:var(--brand);font-size:18px;margin:8px 0;font-weight:800}
+    .card p.price{color:#ef9000;font-weight:900;font-size:17px;margin-bottom:8px}
+
+    .card .actions{display:flex;justify-content:center;gap:8px;margin-top:8px}
+    .btn{background:#000;color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+
+    /* Cart modal */
+    .cart-modal{display:none;position:fixed;right:18px;top:96px;background:#fff;border-radius:10px;border:1px solid #eee;width:360px;max-height:78vh;overflow:auto;box-shadow:0 6px 32px rgba(0,0,0,.18);z-index:1200}
+    .cart-modal.active{display:block}
+    .cart-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #f6f6f6}
+    .cart-list{list-style:none;padding:0;margin:0}
+    .cart-item{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px;border-bottom:1px solid #f6f6f6;align-items:center}
+    .qty-controls{display:flex;gap:8px;align-items:center}
+    .cart-footer{padding:12px;display:flex;flex-direction:column;gap:8px}
+    .cart-total{font-weight:900;text-align:right;color:#333}
+
+    /* Checkout modal */
+    .modal{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1400;background:#fff;border-radius:10px;box-shadow:0 12px 48px rgba(0,0,0,.35);width:92vw;max-width:720px;max-height:86vh;overflow:auto;padding:18px}
+    .modal.active{display:block}
+    .modal .close {background:transparent;border:0;font-size:24px;cursor:pointer;position:absolute;right:12px;top:8px}
+    .modal h3{margin-bottom:8px;color:var(--brand)}
+    .checkout-table{width:100%;border-collapse:collapse;margin-bottom:12px}
+    .checkout-table th,.checkout-table td{padding:8px;border-bottom:1px solid #f3f3f3;text-align:left}
+    .checkout-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+    /* About modal content */
+    .about-content { font-size:15px; line-height:1.6; color:#222; }
+
+    /* contact & forms */
+    form{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+    label{font-weight:700}
+    input,textarea,select{padding:10px;border-radius:6px;border:1px solid #ccc;font-size:15px;width:100%}
+    .thank-you-message-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2000;justify-content:center;align-items:center}
+    .thank-you-message-overlay.active{display:flex}
+    .thank-you-message{background:#fff;padding:28px;border-radius:12px;box-shadow:0 6px 40px rgba(0,0,0,.45);text-align:center}
+
+    footer{background:var(--brand);color:#fff;padding:28px 10px;text-align:center;border-radius:8px;margin:24px auto 48px;max-width:1100px}
+    footer h3{color:var(--accent);font-size:20px;margin-bottom:8px}
+
+    @media (max-width:800px){
+      header{padding:10px}
+      .hero h1{font-size:28px;padding:12px}
+      .about img{width:96%}
+      .cart-modal{right:12px;left:12px;width:auto}
+      .modal{max-width:94vw;padding:14px}
+    }
+  </style>
+</head>
+<body>
+  <a href="#maincontent" class="skip-link">Skip to content</a>
+
+  <!-- wave from original chowking -->
+  <div class="wave-top" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" width="100%" height="120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#b30720" fill-opacity="1" d="M0,56 C362.857,177.143 787.143,-48.571 1440,59.429 L1440,120 L0,120 Z"></path>
+    </svg>
+  </div>
+
+  <header>
+    <div class="nav-left">
+      <!-- left placeholder -->
+    </div>
+    <nav class="nav-center" aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#products">Products</a>
+      <a href="#order">Order</a>
+      <a href="#contact">Contact Us</a>
+    </nav>
+    <div class="nav-right">
+      <div style="position:relative">
+        <button id="cartIcon" class="cart-icon" aria-haspopup="dialog" aria-controls="cartModal" aria-label="Open cart">
+          <span aria-hidden="true">&#128722;</span>
+          <span id="cartCount" class="cart-count" aria-live="polite">0</span>
+        </button>
+      </div>
+      <button class="auth-btn" disabled>Sign In</button>
+    </div>
+  </header>
+
+  <!-- Cart modal -->
+  <div id="cartModal" class="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+    <div class="cart-head">
+      <h3 id="cartTitle">Your Cart</h3>
+      <button id="closeCartBtn" aria-label="Close cart" style="background:transparent;border:0;font-size:22px;cursor:pointer">&times;</button>
+    </div>
+    <ul id="cartList" class="cart-list">
+      <!-- populated by JS -->
+    </ul>
+    <div class="cart-footer">
+      <div id="cartTotal" class="cart-total">Total: ₱0.00</div>
+      <div style="display:flex;gap:8px;justify-content:space-between">
+        <button id="checkoutBtn" class="btn" type="button">Checkout</button>
+        <button id="emptyCartBtn" class="btn" type="button">Empty Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout modal -->
+  <div id="checkoutModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="checkoutHeading" aria-hidden="true">
+    <button class="close" id="closeCheckout">&times;</button>
+    <h3 id="checkoutHeading">Checkout</h3>
+    <form id="checkoutForm">
+      <table class="checkout-table" id="checkoutTable" aria-describedby="checkoutDesc">
+        <thead>
+          <tr><th>Product</th><th>Qty</th><th style="text-align:right">Subtotal</th></tr>
+        </thead>
+        <tbody id="checkoutItems"></tbody>
+        <tfoot>
+          <tr><td colspan="2" style="text-align:right;font-weight:700">Total:</td><td style="text-align:right;font-weight:900" id="checkoutTotal">₱0.00</td></tr>
+        </tfoot>
+      </table>
+
+      <div id="checkoutDesc" style="font-size:13px;color:#555;margin-bottom:8px">Please enter your delivery and payment details to place the order.</div>
+
+      <label for="fullName">Full name</label>
+      <input id="fullName" name="fullName" required />
+
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" required pattern="^[0-9+ -]{7,20}$" />
+
+      <label for="address">Delivery address</label>
+      <input id="address" name="address" required />
+
+      <label for="payment">Payment method</label>
+      <select id="payment" name="payment" required>
+        <option value="">Select payment...</option>
+        <option value="Cash on Delivery">Cash on Delivery</option>
+        <option value="GCash">GCash</option>
+        <option value="Card">Card (manual)</option>
+      </select>
+
+      <div class="checkout-actions">
+        <button type="button" id="checkoutCancel" class="btn" style="background:#999">Cancel</button>
+        <button type="submit" class="btn">Pay & Place Order</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- About modal (Learn More) -->
+  <div id="aboutModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutModalHeading" aria-hidden="true">
+    <button class="close" id="closeAbout">&times;</button>
+    <h3 id="aboutModalHeading">Our Story — Chowking</h3>
+    <div class="about-content">
+      <p>
+        For over three decades, Chowking has been a household name, serving up a delicious blend of Chinese and Filipino flavors. Our journey began with a humble vision: to create a place where families and friends could come together over hearty, affordable, and mouthwatering meals.
+      </p>
+      <p>
+        From our early beginnings as a simple store, we’ve grown into a beloved brand with a nationwide presence. We pride ourselves on freshness, great value, and the joy of shared meals.
+      </p>
+    </div>
+  </div>
+
+  <!-- Thank you overlay -->
+  <div id="thankYouOverlay" class="thank-you-message-overlay" role="status" aria-live="polite" aria-hidden="true">
+    <div class="thank-you-message" role="document">
+      <h2>Maraming Salamat!</h2>
+      <p id="thankYouText">Your order has been placed.</p>
+    </div>
+  </div>
+
+  <main id="maincontent">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="heroHeading">
+      <h1 id="heroHeading">Welcome to Chowking</h1>
+      <div class="hero-desc">Savor the best Chinese‑Filipino flavors, from our famous Chao Fan and Siomai to our delightful Halo‑Halo. <em>"Where every meal is a reunion."</em></div>
+      <div style="margin-top:12px"><small style="color:#fff">Maraming Salamat sa Pagbisita!</small></div>
+    </section>
+
+    <!-- ABOUT (now a Learn More button that opens the about modal) -->
+    <section id="about" aria-labelledby="aboutHeading" class="about">
+      <h2 id="aboutHeading">About Chowking</h2>
+      <div style="text-align:center;margin-top:10px">
+        <button id="learnMoreBtn" class="btn" type="button">Learn More</button>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" aria-labelledby="productsHeading">
+      <h2 id="productsHeading">Our Best Sellers</h2>
+
+      <div class="products-grid" id="productsGrid">
+        <!-- Cards converted into interactive product cards (data attributes used by JS) -->
+        <article class="card" data-name="Siomai Chao Fan (Regular)" data-price="79">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Siomai-Chao-Fan-650-x-547px.png" alt="Siomai Chao Fan (Regular)">
+          <h3>Siomai Chao Fan (Regular)</h3>
+          <div class="price price-display"></div>
+          <div class="actions">
+            <button type="button" class="add-to-cart btn">Add to Cart</button>
+          </div>
+        </article>
+
+        <article class="card" data-name="Siomai Chao Fan Family Platter" data-price="255">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Siomai-Chao-Fan-Family-Platter-products-650-x-547px.png" alt="Siomai Chao Fan Family Platter">
+          <h3>Siomai Chao Fan Family Platter</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Chinese-Style Fried Chicken Lauriat" data-price="212">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Chinese-Style-Fried-Chicken-Lauriat-650x547-1.png" alt="Chinese-Style Fried Chicken Lauriat">
+          <h3>Chinese-Style Fried Chicken Lauriat</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Sweet & Sour Pork Lauriat" data-price="210">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Sweet-_-Sour-Pork-Lauriat-850x715-1.png" alt="Sweet & Sour Pork Lauriat">
+          <h3>Sweet & Sour Pork Lauriat</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Lumpiang Shanghai Lauriat" data-price="143">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Lumpiang-Shanghai-850x715-2.png" alt="Lumpiang Shanghai Lauriat">
+          <h3>Lumpiang Shanghai Lauriat</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Beef Wonton Mami" data-price="140">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Beef-Wonton-Mami320x283.png" alt="Beef Wonton Mami">
+          <h3>Beef Wonton Mami</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Pancit Canton" data-price="108">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Pancit-Canton-320x283-1.png" alt="Pancit Canton">
+          <h3>Pancit Canton</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="3PC Siopao Box (Bola Bola/Asado)" data-price="152">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/3pc-Siopao-Box-650-x-547px.png" alt="3PC Siopao Box">
+          <h3>3PC Siopao Box (Bola Bola/Asado)</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="4PC Pork Siomai" data-price="72">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/4pcs-Siomai-320x283-1.png" alt="4PC Pork Siomai">
+          <h3>4PC Pork Siomai</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Halo-Halo Supreme" data-price="85">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/SuperSangkap-Halo-Halo-650x547-1.png" alt="Halo-Halo Supreme">
+          <h3>Halo-Halo Supreme</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+
+        <article class="card" data-name="Buchi (3pcs)" data-price="61">
+          <img src="https://www.chowking.ph/wp-content/uploads/2023/09/Buchi-320x283-1.png" alt="Buchi (3pcs)">
+          <h3>Buchi (3pcs)</h3>
+          <div class="price price-display"></div>
+          <div class="actions"><button type="button" class="add-to-cart btn">Add to Cart</button></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ORDER -->
+    <section id="order" aria-labelledby="orderHeading">
+      <h2 id="orderHeading">How To Order</h2>
+      <p style="text-align:center;font-weight:700;color:var(--brand)">
+        Add products to the cart and click the cart icon (🛒) at the top-right. Click "Checkout" to provide delivery & payment details and place your order.
+      </p>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" aria-labelledby="contactHeading">
+      <h2 id="contactHeading">Contact Us</h2>
+      <form id="contactForm">
+        <label for="contactEmail">Email:</label>
+        <input id="contactEmail" name="email" type="email" placeholder="Your Email" required>
+        <label for="contactMessage">Message:</label>
+        <textarea id="contactMessage" name="message" rows="4" placeholder="Write your message" required></textarea>
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <h3>Chowking Philippines</h3>
+    <p>Follow us on social media | © 2025 Chowking</p>
+  </footer>
+
+  <script>
+    // Currency formatter for PHP
+    const currency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 });
+
+    // DOM refs
+    const productsGrid = document.getElementById('productsGrid');
+    const cartIcon = document.getElementById('cartIcon');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartModal = document.getElementById('cartModal');
+    const cartList = document.getElementById('cartList');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const emptyCartBtn = document.getElementById('emptyCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+
+    const checkoutModal = document.getElementById('checkoutModal');
+    const checkoutItems = document.getElementById('checkoutItems');
+    const checkoutTotal = document.getElementById('checkoutTotal');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const closeCheckout = document.getElementById('closeCheckout');
+    const checkoutCancel = document.getElementById('checkoutCancel');
+
+    const aboutModal = document.getElementById('aboutModal');
+    const learnMoreBtn = document.getElementById('learnMoreBtn');
+    const closeAbout = document.getElementById('closeAbout');
+
+    const thankYouOverlay = document.getElementById('thankYouOverlay');
+    const thankYouText = document.getElementById('thankYouText');
+
+    const contactForm = document.getElementById('contactForm');
+
+    // Simple cart & orders stored in localStorage
+    let cart = JSON.parse(localStorage.getItem('chowking_cart_v1') || '[]');
+    let orders = JSON.parse(localStorage.getItem('chowking_orders_v1') || '[]');
+
+    // Fill price displays
+    document.querySelectorAll('.card').forEach(card => {
+      const price = Number(card.dataset.price || 0);
+      const priceEl = card.querySelector('.price-display');
+      if (priceEl) priceEl.textContent = currency.format(price);
+    });
+
+    function saveCart(){ localStorage.setItem('chowking_cart_v1', JSON.stringify(cart)); }
+    function saveOrders(){ localStorage.setItem('chowking_orders_v1', JSON.stringify(orders)); }
+    function totalQuantity(){ return cart.reduce((s,i)=>s + (i.quantity || 1), 0); }
+    function cartTotal(){ return cart.reduce((s,i)=>s + (i.price * (i.quantity || 1)), 0); }
+
+    function updateCartIcon(){ cartCountEl.textContent = totalQuantity(); }
+
+    function renderCartList(){
+      if(!cart.length){
+        cartList.innerHTML = '<li style="padding:12px">Your cart is empty.</li>';
+        cartTotalEl.textContent = `Total: ${currency.format(0)}`;
+        return;
+      }
+      cartList.innerHTML = cart.map((item, idx) => {
+        return `<li class="cart-item" data-index="${idx}">
+          <div style="font-weight:700">${escapeHtml(item.name)}</div>
+          <div style="text-align:right">
+            <div style="font-size:13px;color:#666">${currency.format(item.price)} each</div>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:flex-end">
+              <button type="button" class="qty-decrease" aria-label="Decrease quantity">-</button>
+              <span style="min-width:28px;text-align:center;display:inline-block">${item.quantity}</span>
+              <button type="button" class="qty-increase" aria-label="Increase quantity">+</button>
+              <button type="button" class="remove-item" aria-label="Remove item" style="background:transparent;border:1px solid #ffd200;padding:6px;border-radius:6px;margin-left:8px;color:var(--brand)">Remove</button>
+            </div>
+            <div style="margin-top:6px;font-weight:800">${currency.format(item.price * item.quantity)}</div>
+          </div>
+        </li>`;
+      }).join('');
+      cartTotalEl.textContent = `Total: ${currency.format(cartTotal())}`;
+    }
+
+    function escapeHtml(unsafe){
+      return (unsafe + '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+    }
+
+    function addToCart(name, price, qty=1){
+      const idx = cart.findIndex(i => i.name === name && i.price === price);
+      if(idx > -1){
+        cart[idx].quantity += qty;
+      } else {
+        cart.push({ name, price, quantity: qty });
+      }
+      saveCart(); updateCartIcon(); renderCartList(); openCartModal();
+    }
+
+    // Add to cart delegate
+    productsGrid.addEventListener('click', e => {
+      const btn = e.target.closest('.add-to-cart');
+      if(!btn) return;
+      const card = btn.closest('.card');
+      if(!card) return;
+      const name = card.dataset.name;
+      const price = Number(card.dataset.price);
+      addToCart(name, price, 1);
+    });
+
+    // Cart open/close
+    function openCartModal(){ cartModal.classList.add('active'); cartModal.setAttribute('aria-hidden','false'); renderCartList(); }
+    function closeCartModal(){ cartModal.classList.remove('active'); cartModal.setAttribute('aria-hidden','true'); }
+
+    cartIcon.addEventListener('click', ()=> { renderCartList(); openCartModal(); });
+    closeCartBtn.addEventListener('click', closeCartModal);
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        closeCartModal();
+        closeModal(checkoutModal);
+        closeModal(aboutModal);
+      }
+    });
+
+    // Cart item controls (qty + remove)
+    cartList.addEventListener('click', e => {
+      const li = e.target.closest('li.cart-item');
+      if(!li) return;
+      const idx = Number(li.dataset.index);
+      if(e.target.closest('.qty-increase')){
+        cart[idx].quantity = (cart[idx].quantity || 1) + 1;
+      } else if(e.target.closest('.qty-decrease')){
+        cart[idx].quantity = Math.max(1, (cart[idx].quantity || 1) - 1);
+      } else if(e.target.closest('.remove-item')){
+        cart.splice(idx,1);
+      } else return;
+      saveCart(); updateCartIcon(); renderCartList();
+    });
+
+    // Empty cart
+    emptyCartBtn.addEventListener('click', ()=>{
+      cart = []; saveCart(); updateCartIcon(); renderCartList();
+    });
+
+    /* -----------------------
+       CHECKOUT FLOW (real-ish)
+       ----------------------- */
+    // open checkout modal (populate items & total)
+    checkoutBtn.addEventListener('click', () => {
+      if(!cart.length){ alert('Your cart is empty!'); return; }
+      populateCheckout();
+      openModal(checkoutModal);
+    });
+
+    function populateCheckout(){
+      if(!cart.length){
+        checkoutItems.innerHTML = '<tr><td colspan="3">No items</td></tr>';
+        checkoutTotal.textContent = currency.format(0);
+        return;
+      }
+      checkoutItems.innerHTML = cart.map(i => {
+        return `<tr>
+          <td>${escapeHtml(i.name)}</td>
+          <td>${i.quantity}</td>
+          <td style="text-align:right">${currency.format(i.quantity * i.price)}</td>
+        </tr>`;
+      }).join('');
+      checkoutTotal.textContent = currency.format(cartTotal());
+    }
+
+    function openModal(modal){
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden','false');
+      // prevent body scroll while open
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(modal){
+      modal.classList.remove('active');
+      modal.setAttribute('aria-hidden','true');
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+
+    closeCheckout.addEventListener('click', ()=> closeModal(checkoutModal));
+    checkoutCancel.addEventListener('click', ()=> closeModal(checkoutModal));
+
+    // submit checkout (simulated purchase)
+    checkoutForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // simple front-end validation (HTML also handles required)
+      const fd = new FormData(checkoutForm);
+      const fullName = fd.get('fullName')?.trim();
+      const phone = fd.get('phone')?.trim();
+      const address = fd.get('address')?.trim();
+      const payment = fd.get('payment')?.trim();
+
+      if(!fullName || !phone || !address || !payment){
+        alert('Please complete all required fields.');
+        return;
+      }
+
+      // Create order object and store in localStorage (simple simulation)
+      const order = {
+        id: 'ORD-' + Date.now(),
+        name: fullName,
+        phone,
+        address,
+        payment,
+        items: cart.map(i => ({ name: i.name, price: i.price, quantity: i.quantity })),
+        total: cartTotal(),
+        createdAt: new Date().toISOString()
+      };
+      orders.unshift(order);
+      saveOrders();
+
+      // Clear cart
+      cart = [];
+      saveCart();
+      updateCartIcon();
+      renderCartList();
+
+      // close checkout and cart, show thank you
+      closeModal(checkoutModal);
+      closeCartModal();
+      showThankYou(`Order ${order.id} placed. Total: ${currency.format(order.total)}`);
+      checkoutForm.reset();
+    });
+
+    function showThankYou(message){
+      thankYouText.textContent = message || 'Your order has been placed.';
+      thankYouOverlay.classList.add('active');
+      thankYouOverlay.setAttribute('aria-hidden','false');
+      setTimeout(()=>{ thankYouOverlay.classList.remove('active'); thankYouOverlay.setAttribute('aria-hidden','true'); }, 4000);
+    }
+
+    /* -----------------------
+       ABOUT modal (Learn More)
+       ----------------------- */
+    learnMoreBtn.addEventListener('click', ()=> openModal(aboutModal));
+    closeAbout.addEventListener('click', ()=> closeModal(aboutModal));
+
+    /* -----------------------
+       Contact form behavior
+       ----------------------- */
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      contactForm.reset();
+      showThankYou('Thanks — we received your message.');
+    });
+
+    /* -----------------------
+       Utility & init
+       ----------------------- */
+    updateCartIcon();
+    renderCartList();
+
+    // Close cart when clicking outside
+    document.addEventListener('click', (e)=>{
+      if(cartModal.classList.contains('active')){
+        const isInside = cartModal.contains(e.target) || cartIcon.contains(e.target);
+        if(!isInside) closeCartModal();
+      }
+    });
+  </script>
+</body>
+</html>
